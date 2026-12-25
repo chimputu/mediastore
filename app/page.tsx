@@ -7,10 +7,11 @@ import { useUser } from '@clerk/nextjs';
 import { useState, useRef, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import {
-  Download, X, Play, FolderOpen, Image, Video, Copy, Check, Upload,
+  Download, X, Play, FolderOpen, Image, Video, Copy, Check,
   Music, ExternalLink, Volume2, VolumeX, Trash2, Share2, Clock, Loader2
 } from 'lucide-react';
 import Navbar from '@/components/Navbar';
+import LandingPage from '@/components/LandingPage';
 import { supabase } from '@/lib/supabase';
 
 interface MediaFile {
@@ -199,16 +200,7 @@ export default function Home() {
   }
 
   if (!isSignedIn) {
-    return (
-      <div className="min-h-screen bg-white flex items-center justify-center p-4">
-        <div className="text-center">
-          <FolderOpen className="w-16 h-16 sm:w-20 sm:h-20 text-gray-300 mx-auto mb-4" />
-          <p className="text-lg sm:text-xl text-gray-600 mb-2">Welcome to MediaStore</p>
-          <p className="text-sm sm:text-base text-gray-400">Please sign in to continue</p>
-          <p className="text-xs text-gray-400 mt-4">Created by Kafiswe Chimputu Jr</p>
-        </div>
-      </div>
-    );
+    return <LandingPage />;
   }
 
   const filteredFiles = mediaFiles.filter((file) => {

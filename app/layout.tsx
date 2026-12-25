@@ -17,8 +17,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'MediaStore',
-  description: 'Your personal media library',
+  title: 'MediaStore — A calmer home for your media',
+  description:
+    'Bring photos, videos, audio, and the files in between into one thoughtful, personal library.',
   icons: {
     icon: '/favicon.ico',
     apple: '/apple-touch-icon.png',
