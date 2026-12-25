@@ -1,9 +1,20 @@
+'use client';
+
 import Link from 'next/link';
+import type { PointerEvent } from 'react';
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from 'framer-motion';
 import {
   ArrowRight,
   ArrowUpRight,
   Check,
   Cloud,
+  Files,
   Image as ImageIcon,
   LockKeyhole,
   Music2,
@@ -17,25 +28,32 @@ import {
 
 const features = [
   {
-    icon: Upload,
+    icon: Files,
     number: '01',
-    title: 'Bring it all together',
+    title: 'One home for every format',
     description:
-      'Upload photos, video, audio, and the files in between. One home for everything you want to keep.',
+      'Keep photos, videos, audio, and other files together instead of scattered across folders and devices.',
   },
   {
     icon: Search,
     number: '02',
-    title: 'Find the moment',
+    title: 'Find things without the hunt',
     description:
-      'A clean, searchable library makes it easy to get back to the file you need, right when you need it.',
+      'Search by file name, then filter by images, video, or audio. Switch between grid and list views.',
+  },
+  {
+    icon: Cloud,
+    number: '03',
+    title: 'Know what you have',
+    description:
+      'See your storage use at a glance. Your library includes up to 500 MB, with the limit visible as you upload.',
   },
   {
     icon: ShieldCheck,
-    number: '03',
-    title: 'Keep it yours',
+    number: '04',
+    title: 'A personal space',
     description:
-      'Your library is private to your account, with secure sign-in and cloud-backed file storage.',
+      'Sign in to a library associated with your account, preview your media, and remove files when you choose.',
   },
 ];
 
@@ -51,8 +69,44 @@ function BrandMark() {
 }
 
 function LibraryPreview() {
+  const reduceMotion = useReducedMotion();
+  const pointerX = useMotionValue(0);
+  const pointerY = useMotionValue(0);
+  const rotateX = useSpring(useTransform(pointerY, [-1, 1], [5, -5]), {
+    stiffness: 150,
+    damping: 24,
+    mass: 0.7,
+  });
+  const rotateY = useSpring(useTransform(pointerX, [-1, 1], [-6, 6]), {
+    stiffness: 150,
+    damping: 24,
+    mass: 0.7,
+  });
+
+  function handlePointerMove(event: PointerEvent<HTMLDivElement>) {
+    if (reduceMotion || event.pointerType !== 'mouse') return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    pointerX.set(((event.clientX - bounds.left) / bounds.width - 0.5) * 2);
+    pointerY.set(((event.clientY - bounds.top) / bounds.height - 0.5) * 2);
+  }
+
+  function resetTilt() {
+    pointerX.set(0);
+    pointerY.set(0);
+  }
+
   return (
-    <div className="library-preview" aria-label="Preview of the MediaStore library">
+    <motion.div
+      className="library-preview"
+      aria-label="Preview of the MediaStore library"
+      style={{
+        rotateX: reduceMotion ? 0 : rotateX,
+        rotateY: reduceMotion ? 0 : rotateY,
+        transformPerspective: 1100,
+      }}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={resetTilt}
+    >
       <div className="preview-topbar">
         <div className="preview-brand">
           <BrandMark />
@@ -63,11 +117,11 @@ function LibraryPreview() {
 
       <div className="preview-content">
         <div className="preview-sidebar">
-          <span className="preview-sidebar-label">LIBRARY</span>
+          <span className="preview-sidebar-label">SAMPLE LIBRARY</span>
           <div className="preview-nav-item preview-nav-active">
             <ImageIcon size={15} />
             <span>All files</span>
-            <span className="preview-count">24</span>
+            <span className="preview-count">04</span>
           </div>
           <div className="preview-nav-item">
             <ImageIcon size={15} />
@@ -85,8 +139,8 @@ function LibraryPreview() {
             <div className="preview-storage-icon">
               <Cloud size={15} />
             </div>
-            <span>Storage used</span>
-            <strong>2.4 GB <small>of 10 GB</small></strong>
+            <span>Example usage</span>
+            <strong>120 MB <small>of 500 MB</small></strong>
             <span className="preview-storage-track"><i /></span>
           </div>
         </div>
@@ -94,8 +148,8 @@ function LibraryPreview() {
         <div className="preview-library">
           <div className="preview-library-heading">
             <div>
-              <span className="preview-eyebrow">YOUR COLLECTION</span>
-              <h3>All files <span>24</span></h3>
+              <span className="preview-eyebrow">A SAMPLE COLLECTION</span>
+              <h3>All files <span>04</span></h3>
             </div>
             <button type="button" className="preview-upload">
               <Upload size={13} /> Upload
@@ -110,31 +164,31 @@ function LibraryPreview() {
           </div>
 
           <div className="preview-gallery">
-            <div className="preview-photo photo-coast">
+            <motion.div className="preview-photo photo-coast" whileHover={reduceMotion ? undefined : { scale: 1.035, z: 8 }} transition={{ type: 'spring', stiffness: 280, damping: 20 }}>
               <span className="photo-sun" />
               <span className="photo-horizon" />
               <span className="photo-shore" />
               <span className="photo-label">coastline.jpg</span>
-            </div>
-            <div className="preview-photo photo-desert">
+            </motion.div>
+            <motion.div className="preview-photo photo-desert" whileHover={reduceMotion ? undefined : { scale: 1.035, z: 8 }} transition={{ type: 'spring', stiffness: 280, damping: 20 }}>
               <span className="desert-sun" />
               <span className="desert-dune dune-back" />
               <span className="desert-dune dune-front" />
               <span className="photo-label">sunday drive.mp4 <Play size={10} fill="currentColor" /></span>
-            </div>
-            <div className="preview-photo photo-architecture">
+            </motion.div>
+            <motion.div className="preview-photo photo-architecture" whileHover={reduceMotion ? undefined : { scale: 1.035, z: 8 }} transition={{ type: 'spring', stiffness: 280, damping: 20 }}>
               <span className="arch-sky" />
               <span className="arch-building" />
               <span className="arch-shadow" />
               <span className="photo-label">soft light.png</span>
-            </div>
-            <div className="preview-photo photo-green">
+            </motion.div>
+            <motion.div className="preview-photo photo-green" whileHover={reduceMotion ? undefined : { scale: 1.035, z: 8 }} transition={{ type: 'spring', stiffness: 280, damping: 20 }}>
               <span className="green-stem stem-one" />
               <span className="green-stem stem-two" />
               <span className="green-leaf leaf-one" />
               <span className="green-leaf leaf-two" />
               <span className="photo-label">field notes.wav</span>
-            </div>
+            </motion.div>
           </div>
           <div className="preview-footer">
             <span><span className="status-dot" /> Your files, right where you left them</span>
@@ -142,14 +196,21 @@ function LibraryPreview() {
           </div>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }
 
 export default function LandingPage() {
+  const reduceMotion = useReducedMotion();
+
   return (
     <main className="landing-page">
-      <header className="landing-header">
+      <motion.header
+        className="landing-header"
+        initial={reduceMotion ? false : { opacity: 0, y: -12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.55, ease: 'easeOut' }}
+      >
         <Link className="landing-brand" href="/" aria-label="MediaStore home">
           <BrandMark />
           <span>media<span>store</span></span>
@@ -164,15 +225,20 @@ export default function LandingPage() {
             Get started <ArrowUpRight size={15} />
           </Link>
         </div>
-      </header>
+      </motion.header>
 
       <section className="landing-hero">
-        <div className="hero-copy">
+        <motion.div
+          className="hero-copy"
+          initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.65, delay: 0.08, ease: 'easeOut' }}
+        >
           <div className="hero-kicker"><span /> A calmer home for your media</div>
           <h1>Your files.<br /><span>Finally in</span><br /><em>their place.</em></h1>
           <p className="hero-description">
-            Photos, videos, audio, and everything in between — gathered into one thoughtful,
-            personal library. Easy to find. Yours to keep.
+            Bring photos, videos, audio, and other files into one personal library.
+            Find them by name, browse by type, and see your storage at a glance.
           </p>
           <div className="hero-actions">
             <Link className="hero-primary-cta" href="/sign-up">
@@ -181,29 +247,40 @@ export default function LandingPage() {
             <a className="hero-secondary-cta" href="#features">Take a look <span>↓</span></a>
           </div>
           <div className="hero-trust">
-            <div className="trust-avatars" aria-hidden="true">
-              <span>J</span><span>M</span><span>A</span>
-            </div>
-            <span><strong>A little more room to breathe.</strong><br />Your personal media library starts here.</span>
+            <span className="hero-check"><Check size={12} /></span>
+            <span><strong>Simple to start. Easy to keep organized.</strong><br />A personal library for the files you care about.</span>
           </div>
-        </div>
+        </motion.div>
 
-        <div className="hero-visual">
+        <motion.div
+          className="hero-visual"
+          initial={reduceMotion ? false : { opacity: 0, scale: 0.97, y: 12 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ duration: 0.75, delay: 0.12, ease: 'easeOut' }}
+        >
           <div className="visual-orbit orbit-one" />
           <div className="visual-orbit orbit-two" />
           <div className="visual-caption"><Sparkles size={13} /> A place for what matters</div>
           <LibraryPreview />
-          <div className="floating-note note-private">
+          <motion.div
+            className="floating-note note-private"
+            animate={reduceMotion ? undefined : { y: [0, -5, 0] }}
+            transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
+          >
             <span className="floating-note-icon"><LockKeyhole size={15} /></span>
             <span><strong>Just yours</strong><small>Private by design</small></span>
             <Check size={14} className="note-check" />
-          </div>
-          <div className="floating-note note-cloud">
+          </motion.div>
+          <motion.div
+            className="floating-note note-cloud"
+            animate={reduceMotion ? undefined : { y: [0, 5, 0] }}
+            transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 0.4 }}
+          >
             <span className="cloud-icon"><Cloud size={18} /></span>
             <span><strong>All together</strong><small>One lovely library</small></span>
-          </div>
+          </motion.div>
           <div className="visual-index">01 <span>/</span> YOUR LIBRARY</div>
-        </div>
+        </motion.div>
       </section>
 
       <div className="landing-marquee" aria-label="One library for all your media">
@@ -217,17 +294,26 @@ export default function LandingPage() {
       <section className="landing-features" id="features">
         <div className="section-heading">
           <div>
-            <span className="section-eyebrow">LESS SCATTERED. MORE YOU.</span>
-            <h2>A little order<br />goes a long way.</h2>
+            <span className="section-eyebrow">WHY MEDIASTORE</span>
+            <h2>Everything you need.<br />Nothing in the way.</h2>
           </div>
           <p>
-            MediaStore is made for the files that make up your life — without the clutter,
-            without the hunt, and without losing sight of what matters.
+            A straightforward alternative to scattered folders: bring your media together,
+            find it quickly, and stay in control of your personal library.
           </p>
         </div>
         <div className="feature-grid">
-          {features.map(({ icon: Icon, number, title, description }) => (
-            <article className="feature-card" key={number}>
+          {features.map(({ icon: Icon, number, title, description }, index) => (
+            <motion.article
+              className="feature-card"
+              key={number}
+              initial={reduceMotion ? false : { opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.45, delay: reduceMotion ? 0 : index * 0.08 }}
+              whileHover={reduceMotion ? undefined : { y: -5, rotateX: -1.5, rotateY: 1.5 }}
+              style={{ transformPerspective: 700, transformStyle: 'preserve-3d' }}
+            >
               <div className="feature-card-top">
                 <span className="feature-icon"><Icon size={19} strokeWidth={1.7} /></span>
                 <span className="feature-number">{number}</span>
@@ -235,27 +321,26 @@ export default function LandingPage() {
               <h3>{title}</h3>
               <p>{description}</p>
               <div className="feature-rule" />
-            </article>
+            </motion.article>
           ))}
         </div>
       </section>
 
       <section className="landing-about" id="about">
-        <div className="about-stamp"><BrandMark /><span>MADE FOR<br />YOUR MOMENTS</span></div>
+        <div className="about-stamp"><BrandMark /><span>LESS SEARCHING<br />MORE KEEPING</span></div>
         <div className="about-copy">
-          <span className="section-eyebrow">A HOME, NOT JUST A HARD DRIVE</span>
-          <h2>Because some files<br />are more than files.</h2>
+          <span className="section-eyebrow">MADE FOR REAL-LIFE FILES</span>
+          <h2>Your media,<br />without the mess.</h2>
           <p>
-            The photo you meant to print. The video you always show. The voice note you
-            can&apos;t bring yourself to delete. MediaStore gives every one of them a place.
+            From family photos to project clips and audio notes, keep your everyday media
+            in one place that feels simple to use.
           </p>
           <Link href="/sign-up" className="about-link">Start your library <ArrowUpRight size={15} /></Link>
         </div>
-        <div className="about-quote">
-          <span>“</span>
-          <p>Everything worth keeping,<br />kept beautifully.</p>
-          <i />
-          <small>THE MEDIASTORE WAY</small>
+        <div className="about-benefits">
+          <div className="about-benefit"><span><Check size={14} /></span><p><strong>Browse your way</strong><small>Grid or list view, with filters for media type.</small></p></div>
+          <div className="about-benefit"><span><Check size={14} /></span><p><strong>Preview before you open</strong><small>See images and play supported media in your library.</small></p></div>
+          <div className="about-benefit"><span><Check size={14} /></span><p><strong>Stay in control</strong><small>Track your 500 MB storage allowance and manage files.</small></p></div>
         </div>
       </section>
 
@@ -264,7 +349,7 @@ export default function LandingPage() {
         <div className="cta-decoration cta-decoration-two" />
         <span className="section-eyebrow">READY WHEN YOU ARE</span>
         <h2>Make room for<br /><em>what matters.</em></h2>
-        <p>Your personal library is just around the corner.</p>
+        <p>Start with one upload. Build a library that feels like yours.</p>
         <Link href="/sign-up" className="cta-button">Create your library <ArrowRight size={17} /></Link>
       </section>
 
